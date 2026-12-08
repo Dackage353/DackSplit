@@ -31,7 +31,7 @@ if __name__ == '__main__':
 
     with open('addresses.csv', newline='', encoding='utf-8') as file:
         for row in csv.DictReader(file):
-            main_file_name = f"DackSplit v1.4.0 for {row['name']} ({row['version']}).asl"
+            main_file_name = f"AutoSplitter for {row['name']} ({row['version']}).asl"
             reader_file_name = f"Debug for {row['name']} ({row['version']}).asl"
 
             if row['type'] == 'standard':
