@@ -8,9 +8,9 @@ startup
     vars.AreaIndexAddress = 0x1c8f0f;
     vars.ActionIDAddress = 0x1ca1f4;
     vars.NumVBlanksAddress = 0x101ce0;
-    vars.FileAAddress = 0x4cda8;
+    vars.FileAAddress = 0x4cda0;
     vars.FileLength = 0x70;
-    vars.KeyFlagsByteOffset = 0x0;
+    vars.KeyFlagsByteOffset = 0x8;
     vars.FileNumberAddress = 0x1bc82c;
     
 	settings.Add("CompileCheck", false, "If you see this it compiled");

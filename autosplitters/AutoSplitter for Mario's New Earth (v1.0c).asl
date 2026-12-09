@@ -40,7 +40,7 @@ startup
     vars.IGTSaveFileOffset = 0x4;
     vars.IGTTimerOffsetAddress = 0x1bd2bc;
     vars.IGTGlobalTimerAddress = 0x1bd1c0;
-    vars.IGTOffsetSeconds = 0;
+    vars.IGTOffsetSeconds = 6;
     #endregion
     
     #region Non-editable constants
