@@ -65,8 +65,7 @@ startup
     settings.Add("DeleteFileA", false, "Delete \"File A\" when a new run starts");
     
     settings.Add("SplitOnFinalSplitStar", false, "Split on final split when Grand Star or regular star was grabbed");
-    settings.Add("SplitOnFinalSplitWarp", false, "Split on final split when warped in B3 fight (for Star Road 0/80 Star)");
-    settings.Add("LastImpactStartReset", false, "Last Impact start/reset mode");
+    settings.Add("UseIGTOffset", true, "Enable IGT Offset. Only disable this for MNE 125 Star");
     
     settings.Add("UseDefaultSplitOptionWhenNoConditions", false, "Use the default split option on splits without conditions");
     #endregion
@@ -487,7 +486,7 @@ update
         
         vars.isFinalSplit = timer.CurrentSplitIndex == timer.Run.Count - 1;
         vars.splitWithNoCondition = settings["UseDefaultSplitOptionWhenNoConditions"] && (!vars.isFinalSplit ||
-            (!settings["SplitOnFinalSplitStar"] && !settings["SplitOnFinalSplitWarp"]));
+            !settings["SplitOnFinalSplitStar"]);
         
         vars.levelChanged = current.levelID != old.levelID && old.levelID != 1;
         vars.sameLevelAreaChange = current.levelID == old.levelID && current.areaIndex != vars.newAreaIndex &&
@@ -530,21 +529,18 @@ isLoading
 
 gameTime
 {
+    int offset = settings["UseIGTOffset"] ? vars.IGTOffsetSeconds : 0;
+
     if (current.igtTimerOffset == 0 || current.levelID == 1)
     {
-        return TimeSpan.FromSeconds(vars.IGTOffsetSeconds + (current.igtSaveFile / 30.0));
+        return TimeSpan.FromSeconds(offset + (current.igtSaveFile / 30.0));
     }
     
-    return TimeSpan.FromSeconds(vars.IGTOffsetSeconds + ((current.igtSaveFile + current.igtGlobalTimer - current.igtTimerOffset) / 30.0));
+    return TimeSpan.FromSeconds(offset + ((current.igtSaveFile + current.igtGlobalTimer - current.igtTimerOffset) / 30.0));
 }
 
 reset
-{
-    if (settings["LastImpactStartReset"])
-    {
-        return old.levelID == 35 && current.levelID == 16 && current.starCount == 0;
-    }
-    
+{    
     if (current.numVBlanks < old.numVBlanks)
     {
         if (vars.splitContainsReset)
@@ -568,12 +564,6 @@ split
             {
                 return true;
             }
-        }
-            
-        if (settings["SplitOnFinalSplitWarp"] && current.actionID != old.actionID &&
-            current.actionID == vars.ActionID_Disappeared && current.levelID == 34)
-        {
-            return true;
         }
     }
     
@@ -611,12 +601,7 @@ split
 }
 
 start
-{
-    if (settings["LastImpactStartReset"])
-    {
-        return old.levelID == 35 && current.levelID == 16 && current.starCount == 0;
-    }
-    
+{    
     return current.numVBlanks < old.numVBlanks && current.numVBlanks <= vars.NumVBlanksToStartLimit;
 }
 
