@@ -57,7 +57,7 @@ startup
     #endregion
     
     #region Initialize settings
-    settings.Add("DeleteFileA", false, "Delete \"File A\" when a new run starts")
+    settings.Add("DeleteFileA", false, "Delete \"File A\" when a new run starts");
     settings.Add("SplitOnFinalSplitStar", false, "Split on final split when Grand Star or regular star was grabbed");
     settings.Add("UseDefaultSplitOptionWhenNoConditions", false, "Use the default split option on splits without conditions");
     #endregion
