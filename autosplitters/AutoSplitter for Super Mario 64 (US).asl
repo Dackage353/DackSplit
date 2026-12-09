@@ -307,7 +307,7 @@ update
         current.actionID = memory.ReadValue<uint> ((IntPtr) (vars.baseRAMAddress + vars.ActionIDAddress));
         current.fileNumber = memory.ReadValue<short>((IntPtr) (vars.baseRAMAddress + vars.FileNumberAddress));
 
-        if (vars.selectedFile != -1 && current.numVBlanks > 0)
+        if (vars.selectedFile != -1)
         {
             int fileOffset = vars.FileLength * (current.fileNumber - 1);
             current.keyFlagsByte = memory.ReadValue<byte>((IntPtr) (vars.baseRAMAddress + vars.FileAAddress +
@@ -448,7 +448,7 @@ update
         #endregion
         
         #region Process split values
-        if (vars.selectedFile == -1 && vars.levelID > 1)
+        if (vars.selectedFile == -1 && current.levelID > 1)
         {
             vars.selectedFile = current.fileNumber;
         }

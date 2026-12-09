@@ -60,8 +60,6 @@ startup
     settings.Add("DeleteFileA", false, "Delete \"File A\" when a new run starts");
     
     settings.Add("SplitOnFinalSplitStar", false, "Split on final split when Grand Star or regular star was grabbed");
-    settings.Add("SplitOnFinalSplitWarp", false, "Split on final split when warped in B3 fight (for Star Road 0/80 Star)");
-    settings.Add("LastImpactStartReset", false, "Last Impact start/reset mode");
 
     settings.Add("UseDefaultSplitOptionWhenNoConditions", false, "Use the default split option on splits without conditions");
     #endregion
@@ -307,7 +305,7 @@ update
         current.actionID = memory.ReadValue<uint> ((IntPtr) (vars.baseRAMAddress + vars.ActionIDAddress));
         current.fileNumber = memory.ReadValue<short>((IntPtr) (vars.baseRAMAddress + vars.FileNumberAddress));
 
-        if (vars.selectedFile != -1 && current.numVBlanks > 0)
+        if (vars.selectedFile != -1)
         {
             int fileOffset = vars.FileLength * (current.fileNumber - 1);
             current.keyFlagsByte = memory.ReadValue<byte>((IntPtr) (vars.baseRAMAddress + vars.FileAAddress +
@@ -448,7 +446,7 @@ update
         #endregion
         
         #region Process split values
-        if (vars.selectedFile == -1 && vars.levelID > 1)
+        if (vars.selectedFile == -1 && current.levelID > 1)
         {
             vars.selectedFile = current.fileNumber;
         }
@@ -471,7 +469,7 @@ update
         
         vars.isFinalSplit = timer.CurrentSplitIndex == timer.Run.Count - 1;
         vars.splitWithNoCondition = settings["UseDefaultSplitOptionWhenNoConditions"] && (!vars.isFinalSplit ||
-            (!settings["SplitOnFinalSplitStar"] && !settings["SplitOnFinalSplitWarp"]));
+            !settings["SplitOnFinalSplitStar"]);
         
         vars.levelChanged = current.levelID != old.levelID && old.levelID != 1;
         vars.sameLevelAreaChange = current.levelID == old.levelID && current.areaIndex != vars.newAreaIndex &&
@@ -523,12 +521,7 @@ gameTime
 }
 
 reset
-{
-    if (settings["LastImpactStartReset"])
-    {
-        return old.levelID == 35 && current.levelID == 16 && current.starCount == 0;
-    }
-    
+{    
     if (current.numVBlanks < old.numVBlanks)
     {
         if (vars.splitContainsReset)
@@ -552,12 +545,6 @@ split
             {
                 return true;
             }
-        }
-            
-        if (settings["SplitOnFinalSplitWarp"] && current.actionID != old.actionID &&
-            current.actionID == vars.ActionID_Disappeared && current.levelID == 34)
-        {
-            return true;
         }
     }
     
@@ -595,12 +582,7 @@ split
 }
 
 start
-{
-    if (settings["LastImpactStartReset"])
-    {
-        return old.levelID == 35 && current.levelID == 16 && current.starCount == 0;
-    }
-    
+{    
     return current.numVBlanks < old.numVBlanks && current.numVBlanks <= vars.NumVBlanksToStartLimit;
 }
 
