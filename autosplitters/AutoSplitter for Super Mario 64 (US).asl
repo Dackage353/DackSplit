@@ -158,6 +158,7 @@ init
     vars.stopwatch = new Stopwatch();
     vars.baseRAMAddress = IntPtr.Zero;
     vars.verifyRetriesLeft = 0;
+    vars.selectedFile = -1;
     
     vars.retroarch = game.ProcessName.Contains("retroarch");
 }
@@ -296,16 +297,23 @@ update
     #endregion
     
     #region Read memory addresses
-    current.starCount = memory.ReadValue<short>((IntPtr) (vars.baseRAMAddress + vars.StarCountAddress));
-    current.levelID = memory.ReadValue<short>((IntPtr) (vars.baseRAMAddress + vars.LevelIDAddress));
-    current.areaIndex = memory.ReadValue<byte>((IntPtr) (vars.baseRAMAddress + vars.AreaIndexAddress));
-    current.actionID = memory.ReadValue<uint> ((IntPtr) (vars.baseRAMAddress + vars.ActionIDAddress));
     current.numVBlanks = memory.ReadValue<uint> ((IntPtr) (vars.baseRAMAddress + vars.NumVBlanksAddress));
-    current.fileNumber = memory.ReadValue<short>((IntPtr) (vars.baseRAMAddress + vars.FileNumberAddress));
 
-    int fileOffset = vars.FileLength * (current.fileNumber - 1);
-    current.keyFlagsByte = memory.ReadValue<byte>((IntPtr) (vars.baseRAMAddress + vars.FileAAddress +
-        fileOffset + vars.KeyFlagsByteOffset));
+    if (current.numVBlanks > 0)
+    {
+        current.starCount = memory.ReadValue<short>((IntPtr) (vars.baseRAMAddress + vars.StarCountAddress));
+        current.levelID = memory.ReadValue<short>((IntPtr) (vars.baseRAMAddress + vars.LevelIDAddress));
+        current.areaIndex = memory.ReadValue<byte>((IntPtr) (vars.baseRAMAddress + vars.AreaIndexAddress));
+        current.actionID = memory.ReadValue<uint> ((IntPtr) (vars.baseRAMAddress + vars.ActionIDAddress));
+        current.fileNumber = memory.ReadValue<short>((IntPtr) (vars.baseRAMAddress + vars.FileNumberAddress));
+
+        if (vars.selectedFile != -1 && current.numVBlanks > 0)
+        {
+            int fileOffset = vars.FileLength * (current.fileNumber - 1);
+            current.keyFlagsByte = memory.ReadValue<byte>((IntPtr) (vars.baseRAMAddress + vars.FileAAddress +
+                fileOffset + vars.KeyFlagsByteOffset));
+        }
+    }
     #endregion
     
     if (timer.CurrentPhase == TimerPhase.Running)
@@ -440,6 +448,11 @@ update
         #endregion
         
         #region Process split values
+        if (vars.selectedFile == -1 && vars.levelID > 1)
+        {
+            vars.selectedFile = current.fileNumber;
+        }
+
         current.key1Flag = (current.keyFlagsByte & (1 << 4)) != 0;
         current.key2Flag = (current.keyFlagsByte & (1 << 5)) != 0;
         
@@ -596,6 +609,7 @@ onStart
     vars.deleteFileA = settings["DeleteFileA"];
     vars.numVBlanksResetOffset = 0;
     vars.newAreaIndex = -1;
+    vars.selectedFile = -1;
     
     current.splitName = null;
     current.splitIndex = 0;
