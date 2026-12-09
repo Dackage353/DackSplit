@@ -63,11 +63,9 @@ startup
     
     #region Initialize settings
     settings.Add("DeleteFileA", false, "Delete \"File A\" when a new run starts");
-    
-    settings.Add("SplitOnFinalSplitStar", false, "Split on final split when Grand Star or regular star was grabbed");
-    settings.Add("UseIGTOffset", true, "Enable IGT Offset. Only disable this for MNE 125 Star");
-    
+    settings.Add("SplitOnFinalSplitStar", false, "Split on final split when Grand Star or regular star was grabbed");    
     settings.Add("UseDefaultSplitOptionWhenNoConditions", false, "Use the default split option on splits without conditions");
+    settings.Add("UseIGTOffset", true, "Enable IGT Offset. Only disable this for MNE 125 Star");
     #endregion
     
     #region Create methods
