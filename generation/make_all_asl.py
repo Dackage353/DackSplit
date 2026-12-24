@@ -45,15 +45,18 @@ if __name__ == '__main__':
 
     with open('addresses.csv', newline='', encoding='utf-8') as file:
         for row in csv.DictReader(file):
-            main_file_name = f"AutoSplitter for {row['name']} ({row['version']}).asl"
-            reader_file_name = f"Debug for {row['name']} ({row['version']}).asl"
-
-            release_text = f"""/*
+            if IS_RELEASE:
+                main_file_name = f"{VERSION} for {row['name']} ({row['version']}).asl"
+                release_text = f"""/*
 {VERSION} for {row['name']} ({row['version']})
 
 Github repository:
 {REPO}
 */"""
+            else:
+                main_file_name = f"AutoSplitter for {row['name']} ({row['version']}).asl"
+
+            reader_file_name = f"Debug for {row['name']} ({row['version']}).asl"
 
             substitutions = {
                     **row,
