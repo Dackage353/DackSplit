@@ -4,6 +4,17 @@ from string import Template
 
 
 output_directory = 'output'
+IS_RELEASE = False
+RELEASE_TEXT = """/*
+Dackage's SM64 LiveSplit AutoSplitter v1.4.1 (Super Mario 64, US)
+
+Github repository:
+https://github.com/Dackage353/Dackage-s-SM64-LiveSplit-AutoSplitter
+*/"""
+
+UNOFFICIAL_TEXT = """/*
+This is not an official release and, as such, is not well tested. Proceed with caution.
+*/"""
 
 
 def write_output(file_name, output):
@@ -40,14 +51,19 @@ if __name__ == '__main__':
             main_file_name = f"AutoSplitter for {row['name']} ({row['version']}).asl"
             reader_file_name = f"Debug for {row['name']} ({row['version']}).asl"
 
+            substitutions = {
+                    **row,
+                    'Release': RELEASE_TEXT if IS_RELEASE else UNOFFICIAL_TEXT
+                }
+
             if row['type'] == 'extra options':
-                write_output(main_file_name, extra_options.substitute(**row))
-                write_output(reader_file_name, extra_options_debug.substitute(**row))
+                write_output(main_file_name, extra_options.substitute(**substitutions))
+                write_output(reader_file_name, extra_options_debug.substitute(**substitutions))
 
             elif row['type'] == 'aglab igt':
-                write_output(main_file_name, aglab_igt.substitute(**row))
-                write_output(reader_file_name, aglab_igt_debug.substitute(**row))
+                write_output(main_file_name, aglab_igt.substitute(**substitutions))
+                write_output(reader_file_name, aglab_igt_debug.substitute(**substitutions))
 
             elif row['type'] == 'basic':
-                write_output(main_file_name, basic.substitute(**row))
-                write_output(reader_file_name, basic_debug.substitute(**row))
+                write_output(main_file_name, basic.substitute(**substitutions))
+                write_output(reader_file_name, basic_debug.substitute(**substitutions))
