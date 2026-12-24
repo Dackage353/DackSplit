@@ -4,14 +4,11 @@ from string import Template
 
 
 output_directory = 'output'
-IS_RELEASE = False
-RELEASE_TEXT = """/*
-Dackage's SM64 LiveSplit AutoSplitter v1.4.1 (Super Mario 64, US)
 
-Github repository:
-https://github.com/Dackage353/Dackage-s-SM64-LiveSplit-AutoSplitter
-*/"""
+VERSION = "DackSplit v1.4.1"
+REPO = "https://github.com/Dackage353/DackSplit"
 
+IS_RELEASE = True
 UNOFFICIAL_TEXT = """/*
 This is not an official release and, as such, is not well tested. Proceed with caution.
 */"""
@@ -51,9 +48,16 @@ if __name__ == '__main__':
             main_file_name = f"AutoSplitter for {row['name']} ({row['version']}).asl"
             reader_file_name = f"Debug for {row['name']} ({row['version']}).asl"
 
+            release_text = f"""/*
+{VERSION} for {row['name']} ({row['version']})
+
+Github repository:
+{REPO}
+*/"""
+
             substitutions = {
                     **row,
-                    'Release': RELEASE_TEXT if IS_RELEASE else UNOFFICIAL_TEXT
+                    'Release': release_text if IS_RELEASE else UNOFFICIAL_TEXT
                 }
 
             if row['type'] == 'extra options':
