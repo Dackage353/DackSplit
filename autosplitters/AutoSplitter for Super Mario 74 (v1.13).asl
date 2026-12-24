@@ -1,3 +1,7 @@
+/*
+This is not an official release and, as such, is not well tested. Proceed with caution.
+*/
+
 state("project64") { }
 state("retroarch") { }
 
